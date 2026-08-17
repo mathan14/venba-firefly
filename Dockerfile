@@ -1,8 +1,7 @@
 FROM fireflyiii/core:latest
 
-# Replace the header text in the Blade view template
-RUN sed -i 's/Firefly III/VenbaTransport/g' /var/www/html/resources/views/v2/layout/sidebar.blade.php \
-    || sed -i 's/Firefly III/VenbaTransport/g' /var/www/html/resources/views/layout/sidebar.blade.php
+# Find and replace "Firefly III" across all blade templates dynamically
+RUN find /var/www/html/resources/views/ -type f -name "*.blade.php" -exec sed -i 's/Firefly III/VenbaTransport/g' {} +
 
-# Clear the view cache so the changes compile immediately
+# Clear view cache
 RUN php artisan view:clear || true
