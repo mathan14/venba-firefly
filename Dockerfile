@@ -1,14 +1,20 @@
 FROM fireflyiii/core:latest
 
-# 1. Override the Laravel App Name directly in config files
+# 1. Update global config values
 RUN sed -i "s/'name' => 'Firefly III'/'name' => 'VenbaTransport'/g" /var/www/html/config/app.php || true
 RUN sed -i "s/Firefly III/VenbaTransport/g" /var/www/html/config/firefly.php || true
 
-# 2. Replace "Firefly III" in all TWIG and BLADE view templates (Fixes Title & Header)
-RUN find /var/www/html/resources/views/ -type f \( -name "*.twig" -o -name "*.blade.php" \) -exec sed -i 's/Firefly III/VenbaTransport/g' {} +
+# 2. Replace HTML-formatted logo tags: <b>Firefly</b>III -> <b>Venba</b>Transport
+RUN find /var/www/html/resources/views/ /var/www/html/public/ -type f \( -name "*.twig" -o -name "*.blade.php" -o -name "*.js" -o -name "*.css" \) \
+    -exec sed -i -E 's/<b>Firefly<\/b>\s*III/<b>Venba<\/b>Transport/g' {} +
 
-# 3. Replace "Firefly III" in raw PHP files and language translation files
-RUN find /var/www/html/app/ /var/www/html/resources/lang/ -type f -exec sed -i 's/Firefly III/VenbaTransport/g' {} +
+# 3. Replace other header variations (FireflyIII, Firefly III, <b>Firefly</b>)
+RUN find /var/www/html/resources/views/ /var/www/html/public/ -type f \( -name "*.twig" -o -name "*.blade.php" -o -name "*.js" -o -name "*.css" \) \
+    -exec sed -i -E 's/Firefly\s*III/VenbaTransport/g' {} +
+RUN find /var/www/html/resources/views/ /var/www/html/public/ -type f \( -name "*.twig" -o -name "*.blade.php" -o -name "*.js" -o -name "*.css" \) \
+    -exec sed -i -E 's/FireflyIII/VenbaTransport/g' {} +
+RUN find /var/www/html/resources/views/ /var/www/html/public/ -type f \( -name "*.twig" -o -name "*.blade.php" -o -name "*.js" -o -name "*.css" \) \
+    -exec sed -i -E 's/<b>Firefly<\/b>/<b>VenbaTransport<\/b>/g' {} +
 
-# 4. Replace text in compiled CSS, JS, and SVG assets (Fixes Header Logo Graphic)
-RUN find /var/www/html/public/ -type f \( -name "*.js" -o -name "*.css" -o -name "*.svg" \) -exec sed -i 's/Firefly III/VenbaTransport/g' {} +
+# 4. Replace remaining strings across app translations
+RUN find /var/www/html/resources/lang/ /var/www/html/app/ -type f -exec sed -i 's/Firefly III/VenbaTransport/g' {} +
